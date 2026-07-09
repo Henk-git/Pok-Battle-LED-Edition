@@ -3,15 +3,18 @@
 
 #include <stdint.h>
 
+// Spielstatus
 #define ONGOING 0
 #define WIN     1
 #define LOSE    2
 
+// Kampfteilnehmer mit Trefferpunkten
 typedef struct {
     int8_t hp;
     int8_t max_hp;
 } Fighter;
 
+// Angriff mit Namen und Schaden
 typedef struct {
     const char *name;
     int8_t damage;

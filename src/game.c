@@ -12,6 +12,7 @@ Attack attacks[3] = {
 
 static uint8_t rng_state;
 
+// Spiel initialisieren: HP auf 8, Timer1 für RNG, Startmeldung
 void game_init(void)
 {
     player.hp = 8;
@@ -20,7 +21,7 @@ void game_init(void)
     enemy.max_hp = 8;
     rng_state = 0;
 
-    TCCR1B |= (1 << CS10);          /* Timer 1, no prescaler */
+    TCCR1B |= (1 << CS10);          // Timer1 ohne Vorteiler (RNG-Seed)
 
     uart_println("=== POKEBATTLE START ===");
     uart_print("Your HP: ");
@@ -30,14 +31,16 @@ void game_init(void)
     uart_println("");
 }
 
+// Pseudo-Zufallszahl (LCG) mit Timer1 als initialem Seed
 uint8_t game_rng(void)
 {
     if (rng_state == 0)
-        rng_state = TCNT1L;
+        rng_state = TCNT1L;         // Initialer Seed aus freilaufendem Timer
     rng_state = (rng_state * 131) + 57;
     return rng_state;
 }
 
+// Spieler-Angriff: Schaden am Gegner, Ausgabe über UART
 void game_player_attack(uint8_t attack_idx)
 {
     Attack *a = &attacks[attack_idx];
@@ -55,6 +58,7 @@ void game_player_attack(uint8_t attack_idx)
     uart_println("");
 }
 
+// Gegner-Angriff: zufällige Attacke, Schaden am Spieler
 void game_enemy_attack(void)
 {
     uint8_t idx = game_rng() % 3;
@@ -73,6 +77,7 @@ void game_enemy_attack(void)
     uart_println("");
 }
 
+// Prüfen ob ein Kämpfer besiegt ist
 uint8_t game_is_over(void)
 {
     if (enemy.hp <= 0) return WIN;
